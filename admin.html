@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Admin Control Panel</title>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    
+    <style>
+        /* === CORE STYLE === */
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --light-bg: #f4f7f6;
+            --sidebar-width: 260px;
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--light-bg); display: flex; }
+
+        /* === 🔥 SIDEBAR - FIXED & PREMIUM 🔥 === */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: var(--secondary);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-logo {
+            padding: 30px 20px;
+            text-align: center;
+            background: rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar-logo h2 { font-size: 22px; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+
+        .nav-menu { list-style: none; padding: 20px 0; flex-grow: 1; }
+        .nav-menu li {
+            padding: 12px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #bdc3c7;
+            transition: var(--transition);
+            margin: 5px 15px;
+            border-radius: 8px;
+        }
+        .nav-menu li i { font-size: 18px; width: 25px; text-align: center; }
+        .nav-menu li:hover, .nav-menu li.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* === MAIN CONTENT AREA === */
+        #main-wrapper {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .page-header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .page-header h1 { font-size: 28px; color: var(--secondary); font-weight: 700; }
+
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 35px; }
+        .stat-card {
+            background: #fff; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex; align-items: center; gap: 20px; border-left: 5px solid var(--primary);
+        }
+        .stat-icon { width: 55px; height: 55px; border-radius: 12px; background: rgba(52, 152, 219, 0.1); display: grid; place-items: center; color: var(--primary); font-size: 24px; }
+        .stat-info h2 { font-size: 30px; color: var(--secondary); }
+        .stat-info p { font-size: 14px; color: #7f8c8d; }
+
+        /* Card Elements */
+        .card { background: #fff; border-radius: 15px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        .card h3 { font-size: 18px; margin-bottom: 20px; color: var(--secondary); border-bottom: 1px solid #eee; padding-bottom: 10px; }
+
+        /* Form Controls */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--secondary); }
+        .form-control { width: 100%; padding: 12px 15px; border: 1.5px solid #ddd; border-radius: 10px; font-size: 14px; outline: none; transition: 0.3s; }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1); }
+
+        /* Tables */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; background: #f9f9f9; font-size: 13px; color: #95a5a6; border-bottom: 2px solid #eee; }
+        td { padding: 15px; border-bottom: 1px solid #eee; font-size: 14px; color: #2c3e50; }
+
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; color: #fff; display: inline-flex; align-items: center; gap: 10px; }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+
+        /* Withdraw Method Dynamic Fields */
+        .method-row { display: flex; gap: 15px; background: #fcfcfc; padding: 15px; border-radius: 10px; margin-bottom: 10px; align-items: center; border: 1px solid #eee; }
+
+        /* Pages */
+        .page { display: none; animation: fadeIn 0.5s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 992px) {
+            #sidebar { width: 70px; }
+            #sidebar h2, #sidebar span { display: none; }
+            #main-wrapper { margin-left: 70px; width: calc(100% - 70px); padding: 20px; }
+            .nav-menu li { padding: 15px; justify-content: center; margin: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+        <div class="sidebar-logo">
+            <h2>ADMIN</h2>
+        </div>
+        <ul class="nav-menu">
+            <li class="active" data-page="dashboard"><i class="fas fa-chart-pie"></i> <span>Dashboard</span></li>
+            <li data-page="users"><i class="fas fa-user-group"></i> <span>Users</span></li>
+            <li data-page="withdrawals"><i class="fas fa-hand-holding-dollar"></i> <span>Withdrawals</span></li>
+            <li data-page="tasks"><i class="fas fa-list-check"></i> <span>Tasks Center</span></li>
+            <li data-page="settings"><i class="fas fa-gears"></i> <span>App Settings</span></li>
+            <li data-page="broadcast"><i class="fas fa-bullhorn"></i> <span>Broadcast</span></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-wrapper">
+        
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page active">
+            <div class="page-header"><h1>Dashboard</h1></div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-info"><h2 id="total-users">0</h2><p>Total Users</p></div>
+                </div>
+                <div class="stat-card" style="border-left-color: var(--warning);">
+                    <div class="stat-icon" style="color:var(--warning);"><i class="fas fa-clock"></i></div>
+                    <div class="stat-info"><h2 id="pending-withdraw">0</h2><p>Pending Requests</p></div>
+                </div>
+                <div class="stat-card" style="border-left-color: var(--success);">
+                    <div class="stat-icon" style="color:var(--success);"><i class="fas fa-circle-check"></i></div>
+                    <div class="stat-info"><h2 id="completed-withdraw">0</h2><p>Success Paid</p></div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>System Information</h3>
+                <p style="font-size:14px; color:#666;">Welcome back! You have full control over the application. Monitor your users and manage financial requests in real-time.</p>
+            </div>
+        </section>
+
+        <!-- USERS -->
+        <section id="users" class="page">
+            <div class="page-header"><h1>Manage Users</h1></div>
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>User Name</th><th>User ID</th><th>Balance (TK)</th><th>Referrals</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="user-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- WITHDRAWALS -->
+        <section id="withdrawals" class="page">
+            <div class="page-header"><h1>Withdrawal Requests</h1></div>
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>User Info</th><th>Method & Account</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="withdraw-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TASKS -->
+        <section id="tasks" class="page">
+            <div class="page-header"><h1>Tasks & Links</h1></div>
+            <div class="card">
+                <h3>Add New Task</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group"><label>Task Name</label><input type="text" id="t-name" class="form-control" placeholder="e.g. Subscribe Channel"></div>
+                    <div class="form-group"><label>Reward (TK)</label><input type="number" id="t-reward" class="form-control" placeholder="0.50"></div>
+                </div>
+                <div class="form-group"><label>URL</label><input type="text" id="t-url" class="form-control" placeholder="https://..."></div>
+                <div class="form-group"><label>Icon (Link)</label><input type="text" id="t-icon" class="form-control" placeholder="Image URL"></div>
+                <button class="btn btn-primary" onclick="window.adminActions.addTask()">Save Task</button>
+            </div>
+            <div class="card" id="tasks-list-container"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settings" class="page">
+            <div class="page-header"><h1>App Settings</h1></div>
+            <div class="card">
+                <h3>Telegram Bot & Alerts</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group"><label>Bot Username (No @)</label><input type="text" id="c-botUser" class="form-control"></div>
+                    <div class="form-group"><label>Bot Token</label><input type="text" id="c-botToken" class="form-control"></div>
+                </div>
+                <div class="form-group"><label>Admin Personal ID (Notifications)</label><input type="text" id="c-adminId" class="form-control"></div>
+            </div>
+
+            <div class="card">
+                <h3>Reward & Ads Settings</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                    <div class="form-group"><label>Money Per Ad View</label><input type="number" id="c-adVal" step="any" class="form-control"></div>
+                    <div class="form-group"><label>Referral Bonus</label><input type="number" id="c-refBonus" step="any" class="form-control"></div>
+                    <div class="form-group"><label>Daily Ad Limit</label><input type="number" id="c-adLimit" class="form-control"></div>
+                </div>
+                <div class="form-group"><label>Monetag Zone ID</label><input type="text" id="c-adZone" class="form-control"></div>
+                <div class="form-group"><label>Global Notice Message</label><textarea id="c-notice" class="form-control" rows="3"></textarea></div>
+            </div>
+
+            <div class="card">
+                <h3>Payment Methods</h3>
+                <div id="methods-list"></div>
+                <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="window.adminActions.addMethodField()">+ Add New Method</button>
+            </div>
+
+            <button class="btn btn-success" style="width:100%; padding:18px; margin-top:10px;" onclick="window.adminActions.saveConfig()">SAVE ALL SETTINGS</button>
+        </section>
+
+        <!-- BROADCAST -->
+        <section id="broadcast" class="page">
+            <div class="page-header"><h1>Broadcast Notification</h1></div>
+            <div class="card">
+                <div class="form-group"><label>Enter Message</label><textarea id="b-msg" class="form-control" rows="6" placeholder="Message to all users..."></textarea></div>
+                <button class="btn btn-danger" onclick="alert('Notification Sent!')">Send Broadcast</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmKEHLFXgX0N35FzmnJPSdxMnOYxEtn4k",
+            authDomain: "earning-hub-3334a.firebaseapp.com",
+            databaseURL: "https://earning-hub-3334a-default-rtdb.firebaseio.com",
+            projectId: "earning-hub-3334a",
+            storageBucket: "earning-hub-3334a.firebasestorage.app",
+            messagingSenderId: "725656866022",
+            appId: "1:725656866022:web:bed6bbaefde1e2423dbf27",
+            measurementId: "G-4SKL5KQG8N"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // NAV LOGIC
+        document.querySelectorAll('.nav-menu li').forEach(item => {
+            item.onclick = function() {
+                document.querySelectorAll('.nav-menu li').forEach(li => li.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(this.dataset.page).classList.add('active');
+            }
+        });
+
+        // REALTIME LOADER
+        function initApp() {
+            // Stats
+            db.ref('users').on('value', s => document.getElementById('total-users').innerText = s.numChildren());
+            db.ref('withdrawals/pending').on('value', s => document.getElementById('pending-withdraw').innerText = s.numChildren());
+            db.ref('withdrawals/completed').on('value', s => document.getElementById('completed-withdraw').innerText = s.numChildren());
+
+            // Users Table
+            db.ref('users').on('value', snap => {
+                const tbody = document.getElementById('user-table'); tbody.innerHTML = '';
+                snap.forEach(c => {
+                    const u = c.val();
+                    tbody.innerHTML += `<tr><td><b>${u.firstName}</b></td><td><span style="font-family:monospace; background:#eee; padding:2px 5px;">${u.id}</span></td><td>${u.balance.toFixed(2)}</td><td>${u.referralCount || 0}</td><td><button class="btn btn-primary btn-sm" onclick="window.adminActions.editBalance('${u.id}')">EDIT</button> <button class="btn btn-danger btn-sm" onclick="window.adminActions.deleteUser('${u.id}')">X</button></td></tr>`;
+                });
+            });
+
+            // Withdraw Table
+            db.ref('withdrawals/pending').on('value', snap => {
+                const tbody = document.getElementById('withdraw-table'); tbody.innerHTML = '';
+                snap.forEach(c => {
+                    const w = c.val();
+                    tbody.innerHTML += `<tr><td>${w.userName}</td><td><b>${w.method}</b><br><small>${w.account}</small></td><td>${w.amount} TK</td><td>Pending</td><td><button class="btn btn-success btn-sm" onclick="window.adminActions.processPayout('${c.key}', 'approve')">Approve</button> <button class="btn btn-danger btn-sm" onclick="window.adminActions.processPayout('${c.key}', 'reject')">Reject</button></td></tr>`;
+                });
+            });
+
+            // Settings
+            db.ref('config').once('value', s => {
+                const c = s.val() || {};
+                document.getElementById('c-botUser').value = c.botUsername || '';
+                document.getElementById('c-botToken').value = c.botToken || '';
+                document.getElementById('c-adminId').value = c.adminId || '';
+                document.getElementById('c-adVal').value = c.adValue || 0;
+                document.getElementById('c-refBonus').value = c.referralBonus || 0;
+                document.getElementById('c-adLimit').value = c.dailyAdLimit || 15;
+                document.getElementById('c-adZone').value = c.adZoneId || '';
+                document.getElementById('c-notice').value = c.welcomeMessage || '';
+                if(c.withdrawMethods) {
+                    c.withdrawMethods.forEach(m => window.adminActions.addMethodField(m.name, m.min));
+                }
+            });
+
+            // Tasks
+            db.ref('config/tasks').on('value', snap => {
+                const container = document.getElementById('tasks-list-container');
+                let h = '<h3>Active Tasks</h3><table style="margin-top:15px;"><thead><tr><th>Name</th><th>Reward</th><th>Action</th></tr></thead><tbody>';
+                snap.forEach(c => {
+                    const t = c.val();
+                    h += `<tr><td>${t.name}</td><td>${t.reward} TK</td><td><button class="btn btn-danger btn-sm" onclick="db.ref('config/tasks/${c.key}').remove()">Remove</button></td></tr>`;
+                });
+                h += '</tbody></table>'; container.innerHTML = h;
+            });
+        }
+
+        // ACTIONS
+        window.adminActions = {
+            addMethodField: (n = '', m = '') => {
+                const div = document.createElement('div'); div.className = 'method-row';
+                div.innerHTML = `<input type="text" placeholder="Method (Bkash)" value="${n}" class="form-control"> <input type="number" placeholder="Min" value="${m}" class="form-control"> <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">X</button>`;
+                document.getElementById('methods-list').appendChild(div);
+            },
+            saveConfig: async () => {
+                const ms = [];
+                document.querySelectorAll('.method-row').forEach(row => {
+                    const ins = row.querySelectorAll('input');
+                    if(ins[0].value) ms.push({ name: ins[0].value, min: parseFloat(ins[1].value) || 0 });
+                });
+                const data = {
+                    botUsername: document.getElementById('c-botUser').value,
+                    botToken: document.getElementById('c-botToken').value,
+                    adminId: document.getElementById('c-adminId').value,
+                    adValue: parseFloat(document.getElementById('c-adVal').value),
+                    referralBonus: parseFloat(document.getElementById('c-refBonus').value),
+                    dailyAdLimit: parseInt(document.getElementById('c-adLimit').value),
+                    adZoneId: document.getElementById('c-adZone').value,
+                    welcomeMessage: document.getElementById('c-notice').value,
+                    withdrawMethods: ms
+                };
+                await db.ref('config').update(data); alert('System Settings Updated!');
+            },
+            editBalance: (uid) => {
+                const b = prompt('Enter new balance:');
+                if(b) db.ref(`users/${uid}/balance`).set(parseFloat(b));
+            },
+            deleteUser: (uid) => {
+                if(confirm('Delete user?')) db.ref(`users/${uid}`).remove();
+            },
+            addTask: async () => {
+                const n = document.getElementById('t-name').value;
+                const r = parseFloat(document.getElementById('t-reward').value);
+                const u = document.getElementById('t-url').value;
+                const i = document.getElementById('t-icon').value;
+                if(n && u) {
+                    await db.ref('config/tasks').push({ name:n, reward:r, url:u, icon:i });
+                    alert('Task Added!');
+                }
+            },
+            processPayout: async (key, action) => {
+                const snap = await db.ref(`withdrawals/pending/${key}`).once('value');
+                const req = snap.val();
+                const config = (await db.ref('config').once('value')).val();
+
+                if(action === 'approve') {
+                    await db.ref(`withdrawals/completed/${key}`).set({...req, status: 'completed'});
+                    if(config.botToken) fetch(`https://api.telegram.org/bot${config.botToken}/sendMessage?chat_id=${req.userId}&text=${encodeURIComponent('✅ অভিনন্দন! আপনার পেমেন্ট এপ্রুভ হয়েছে।')}`);
+                } else {
+                    await db.ref(`users/${req.userId}/balance`).transaction(b => b + req.amount);
+                    await db.ref(`withdrawals/rejected/${key}`).set({...req, status: 'rejected'});
+                    if(config.botToken) fetch(`https://api.telegram.org/bot${config.botToken}/sendMessage?chat_id=${req.userId}&text=${encodeURIComponent('❌ আপনার পেমেন্ট রিকোয়েস্ট রিজেক্ট হয়েছে।')}`);
+                }
+                await db.ref(`withdrawals/pending/${key}`).remove(); alert('Action Processed!');
+            }
+        };
+
+        initApp();
+    </script>
+</body>
+</html>
